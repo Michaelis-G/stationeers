@@ -3,11 +3,9 @@
 # - a valve
 # - a pipe system with radiators
 
-# MaxTemp = 25°C MinTemp = 22°C
-define MaxTemp 298.15
-define MinTemp 295.15
+define NightTemperature 400
 
-alias AtmoVent d0
+alias AtmosVent d0
 alias CoolantPipe d1
 alias CoolantValve d2
 alias AtmoGasSensor d3
@@ -23,8 +21,25 @@ s AtmoVent PressureInternal 2000
 
 Start:
 yield
+
+jal ManageRefillButton
+l r0 RefillButton Open
+beqal r0 1 Refill
+
 jal ManageCoolantValve
 j Start
+
+ManageRefillButton:
+l OutdoorTemp AtmoGasSensor Temperature
+bgt OutdoorTemp NightTemperature ra
+s RefillButton Lock 1
+s RefillButton Open 0
+s AtmosVent On 0
+j ra
+
+Refill:
+s AtmosVent On 1
+j ra
 
 ManageCoolantValve:
 # CoolantTemperature > OutdoorTemperature => Open the valve
