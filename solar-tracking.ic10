@@ -1,0 +1,17 @@
+define Panels HASH("StructureSolarPanelDual")
+define Offset 90
+alias Light d0
+alias VerticalLight r0
+alias HorizontalLight r1
+
+Start:
+yield
+
+l VerticalLight Light Vertical
+sub VerticalLight Offset VerticalLight
+l HorizontalLight Light Horizontal
+
+sb Panels Vertical VerticalLight
+sb Panels Horizontal HorizontalLight
+
+j Start
