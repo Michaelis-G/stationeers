@@ -1,0 +1,36 @@
+# this script automate room cooling with:
+# - a vent
+# - a valve
+# - a pipe system with radiators
+
+# MaxTemp = 25°C MinTemp = 22°C
+define MaxTemp 298.15
+define MinTemp 295.15
+
+alias AtmoVent d0
+alias CoolantPipe d1
+alias CoolantValve d2
+alias AtmoGasSensor d3
+alias RefillButton d4
+alias InfoLed d5
+
+alias OutdoorTemp r0
+alias CoolantTemp r1
+alias Trigger r15
+
+Init:
+s AtmoVent PressureInternal 2000
+
+Start:
+yield
+jal ManageCoolantValve
+j Start
+
+ManageCoolantValve:
+# CoolantTemperature > OutdoorTemperature => Open the valve
+# CoolantTemperature < OutdoorTemperature => Close the valve
+l OutdoorTemp AtmoGasSensor Temperature
+l CoolantTemp CoolantPipe Temperature
+slt Trigger OutdoorTemp CoolantTemp
+s CoolantValve On Trigger
+j ra
